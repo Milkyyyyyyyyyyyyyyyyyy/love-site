@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Для тебя ❤️</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Montserrat:wght@300;500&display=swap" rel="stylesheet">
+
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+    font-family: 'Montserrat', sans-serif;
+    background: linear-gradient(135deg,#1a001f,#330033,#4d004d);
+    color:white;
+    overflow-x:hidden;
+}
+
+section {
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    flex-direction:column;
+    text-align:center;
+    padding:20px;
+}
+
+h1 {
+    font-family:'Great Vibes', cursive;
+    font-size:48px;
+    margin-bottom:20px;
+}
+
+button {
+    padding:12px 25px;
+    margin:10px;
+    border:none;
+    border-radius:30px;
+    background:#ff4da6;
+    color:white;
+    font-size:16px;
+    cursor:pointer;
+    transition:0.3s;
+}
+
+button:hover {
+    transform:scale(1.1);
+    background:#ff1a8c;
+}
+
+/* Hearts animation */
+.heart {
+    position:fixed;
+    top:-10px;
+    color:#ff4da6;
+    animation:fall linear infinite;
+}
+
+@keyframes fall {
+    to {
+        transform:translateY(110vh);
+    }
+}
+
+/* Memory game */
+.game-board {
+    display:grid;
+    grid-template-columns:repeat(3,100px);
+    gap:15px;
+}
+
+.card {
+    width:100px;
+    height:100px;
+    background:#fff;
+    border-radius:15px;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    font-size:40px;
+    cursor:pointer;
+    transform-style:preserve-3d;
+    transition:0.5s;
+}
+
+.card.flipped {
+    background:#ffb3d9;
+}
+
+/* Gallery */
+.gallery {
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+    gap:20px;
+    width:90%;
+}
+
+.gallery img {
+    width:100%;
+    border-radius:20px;
+    transition:0.5s;
+}
+
+.gallery img:hover {
+    transform:scale(1.05);
+}
+
+.hidden { display:none; }
+
+.final-text {
+    font-family:'Great Vibes', cursive;
+    font-size:42px;
+    margin-top:40px;
+}
+</style>
+</head>
+
+<body>
+
+<audio id="bgMusic" src="music.mp3"></audio>
+
+<section id="start">
+    <h1>У меня есть один важный вопрос...</h1>
+    <button onclick="showQuestion()">Начать 💖</button>
+</section>
+
+<section id="question" class="hidden">
+    <h1>Почему ты самая особенная для меня?</h1>
+    <button onclick="correctAnswer()">Твоя улыбка 😊</button>
+    <button onclick="correctAnswer()">Твои глаза ✨</button>
+    <button onclick="correctAnswer()">Твой смех 💞</button>
+    <button onclick="correctAnswer()">Всё вместе ❤️</button>
+</section>
+
+<section id="message" class="hidden">
+    <h1>Правильный ответ... Потому что я люблю в тебе всё 💗</h1>
+    <button onclick="startGame()">Продолжить</button>
+</section>
+
+<section id="game" class="hidden">
+    <h1>Собери 3 пары 💕</h1>
+    <div class="game-board" id="board"></div>
+</section>
+
+<section id="gallerySection" class="hidden">
+    <h1>Наши воспоминания 📸</h1>
+    <div class="gallery">
+        <img src="1.jpg">
+        <img src="2.jpg">
+        <img src="3.jpg">
+        <img src="4.jpg">
+        <img src="5.jpg">
+        <img src="6.jpg">
+        <img src="7.jpg">
+        <img src="8.jpg">
+        <img src="9.jpg">
+        <img src="10.jpg">
+    </div>
+    <div class="final-text">
+        Спасибо тебе за всё...  
+        Это только начало нашей истории 💞
+    </div>
+</section>
+
+<script>
+const music = document.getElementById("bgMusic");
+
+function showQuestion() {
+    document.getElementById("start").classList.add("hidden");
+    document.getElementById("question").classList.remove("hidden");
+}
+
+function correctAnswer() {
+    document.getElementById("question").classList.add("hidden");
+    document.getElementById("message").classList.remove("hidden");
+}
+
+function startGame() {
+    document.getElementById("message").classList.add("hidden");
+    document.getElementById("game").classList.remove("hidden");
+    music.play();
+    createBoard();
+}
+
+const emojis = ["❤️","🌹","💋"];
+let cards = [...emojis, ...emojis];
+let flippedCards = [];
+let matched = 0;
+
+function createBoard() {
+    cards.sort(() => 0.5 - Math.random());
+    const board = document.getElementById("board");
+    board.innerHTML = "";
+    cards.forEach((emoji) => {
+        const card = document.createElement("div");
+        card.classList.add("card");
+        card.dataset.emoji = emoji;
+        card.onclick = () => flipCard(card);
+        board.appendChild(card);
+    });
+}
+
+function flipCard(card) {
+    if (flippedCards.length < 2 && !card.classList.contains("flipped")) {
+        card.textContent = card.dataset.emoji;
+        card.classList.add("flipped");
+        flippedCards.push(card);
+
+        if (flippedCards.length === 2) {
+            setTimeout(checkMatch, 800);
+        }
+    }
+}
+
+function checkMatch() {
+    if (flippedCards[0].dataset.emoji === flippedCards[1].dataset.emoji) {
+        matched++;
+        if (matched === 3) {
+            setTimeout(() => {
+                document.getElementById("game").classList.add("hidden");
+                document.getElementById("gallerySection").classList.remove("hidden");
+            }, 800);
+        }
+    } else {
+        flippedCards.forEach(card => {
+            card.textContent = "";
+            card.classList.remove("flipped");
+        });
+    }
+    flippedCards = [];
+}
+
+/* Falling hearts */
+function createHearts() {
+    const heart = document.createElement("div");
+    heart.classList.add("heart");
+    heart.style.left = Math.random() * 100 + "vw";
+    heart.style.animationDuration = Math.random() * 3 + 2 + "s";
+    heart.innerHTML = "💖";
+    document.body.appendChild(heart);
+    setTimeout(() => heart.remove(), 5000);
+}
+setInterval(createHearts, 300);
+</script>
+
+</body>
+</html>
+  
